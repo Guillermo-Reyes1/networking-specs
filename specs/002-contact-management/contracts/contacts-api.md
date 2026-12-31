@@ -11,6 +11,9 @@ All endpoints:
 - REQUIRE the `X-Sync-Version: 1` header
 - Return a structured error body on all non-2xx responses
 - Scope all contact access to the authenticated user (via JWT `sub` claim)
+- Ignore unrecognized fields in request bodies
+- Store optional text fields that are empty after trimming as `null`
+- Treat a malformed `:id` like an unknown one: `404 NOT_FOUND`
 
 ### Contact Object (shared response shape)
 
@@ -72,6 +75,9 @@ created first.
   }
 }
 ```
+
+`pagination.page_size` is always the requested page size, even when `data` holds fewer
+contacts.
 
 An empty list (no contacts yet, or page beyond last) returns `"data": []` with valid
 pagination metadata (`total: 0`, `total_pages: 0` or correct count).
@@ -194,7 +200,8 @@ Retrieve a single contact by its identifier.
 
 Partially update a contact. Only fields present in the request body are modified.
 Fields absent from the body remain unchanged. An explicit `null` for a nullable field
-clears that field.
+clears that field. A body with no recognized fields returns `200` with the contact
+unchanged, including `updated_at`.
 
 ### Request
 
@@ -299,4 +306,4 @@ cannot be recovered.
 | `UNSUPPORTED_VERSION` | 400 | Missing or unrecognized `X-Sync-Version` header |
 | `VALIDATION_ERROR` | 400 | Request body or query params fail field-level validation |
 | `UNAUTHORIZED` | 401 | Missing, expired, or malformed access token |
-| `NOT_FOUND` | 404 | Contact does not exist or belongs to a different user |
+| `NOT_FOUND` | 404 | Contact does not exist, belongs to a different user, or `:id` is malformed |

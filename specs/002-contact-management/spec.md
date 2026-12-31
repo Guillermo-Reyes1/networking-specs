@@ -127,7 +127,12 @@ is no longer accessible, then attempting to delete a non-existent ID.
 - What happens when the authenticated user has contacts but requests a page beyond the
   last? System MUST return an empty results array.
 - What happens when a contact ID in a URL path is malformed (not a valid UUID)? System
-  MUST return a 400 or 404 error.
+  MUST return a 404 error, the same as for an unknown identifier.
+- What happens when an optional text field is empty or whitespace-only? System MUST store
+  it as null.
+- What happens when an update request contains no recognized fields? System MUST return
+  the contact unchanged, including its last-updated timestamp.
+- What happens when a request body contains unrecognized fields? System MUST ignore them.
 
 ## Requirements *(mandatory)*
 

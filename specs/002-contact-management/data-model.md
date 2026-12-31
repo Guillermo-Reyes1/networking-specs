@@ -21,13 +21,14 @@ Represents a person met at a networking event. Each contact belongs to exactly o
 | `notes` | Text | NULLABLE | Free-text; no length limit enforced at DB level |
 | `priority` | Enum | NULLABLE | Allowed values: `hot`, `warm`, `cold` |
 | `created_at` | Timestamp (UTC) | NOT NULL, default now() | Immutable after creation; used for default sort |
-| `updated_at` | Timestamp (UTC) | NOT NULL, default now() | Updated on every PATCH; managed by ORM or trigger |
+| `updated_at` | Timestamp (UTC) | NOT NULL, default now() | Updated on every PATCH that includes at least one recognized field; managed by ORM or trigger |
 
 **Validation rules**:
 - `name` must be non-empty and non-whitespace-only; validated at the application layer.
 - `priority` must be one of `hot`, `warm`, `cold` when provided; null is allowed.
 - `date_met` and `follow_up_date` must be valid calendar dates in `YYYY-MM-DD` format.
-- All string fields are trimmed of leading/trailing whitespace before storage.
+- All string fields are trimmed of leading/trailing whitespace before storage. An optional
+  text field that is empty after trimming is stored as `null`.
 
 **Deletion**: Hard-delete only. The row is removed permanently. No `deleted_at` column.
 
@@ -77,7 +78,7 @@ The list endpoint uses offset-based pagination. The server always returns:
 | Field | Type | Notes |
 |-------|------|-------|
 | `page` | Integer | Current page number (1-indexed) |
-| `page_size` | Integer | Contacts returned on this page (may be less on last page) |
+| `page_size` | Integer | Requested page size; `data` may hold fewer contacts on the last page |
 | `total` | Integer | Total contact count for the user |
 | `total_pages` | Integer | Ceiling of `total / page_size` |
 
